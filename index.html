@@ -2,18 +2,14 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <!-- スマホでの拡大縮小や不要なスクロールを防ぐ設定 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Pocket Guitar</title>
 
-  <!-- Tailwind CSS (スタイリング用) -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- React & ReactDOM -->
   <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   
-  <!-- Babel (ブラウザ上でJSXを変換するため) -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
   <style>
@@ -43,10 +39,8 @@
 </head>
 <body class="bg-gray-900 text-white">
 
-  <!-- Reactアプリの描画先 -->
   <div id="root"></div>
 
-  <!-- Reactのコード本体 -->
   <script type="text/babel">
     const { useState, useEffect, useRef, useCallback } = React;
 
@@ -70,6 +64,7 @@
     // --- 定数・音楽理論データ ---
     const OPEN_STRINGS = [40, 45, 50, 55, 59, 64];
 
+    // 全コードのフレット設定データ
     const CHORD_SHAPES = {
       // Major Shapes
       C:  { base: [0, 3, 2, 0, 1, 0] },
@@ -88,6 +83,24 @@
       Gm: { base: [3, 5, 5, 3, 3, 3] },
       Am: { base: [0, 0, 2, 2, 1, 0] },
       Bm: { base: [2, 2, 4, 4, 3, 2] },
+
+      // Dominant 7th Shapes
+      C7:  { base: [0, 3, 2, 3, 1, 0] }, // C7/E
+      D7:  { base: [2, 0, 0, 2, 1, 2] }, // D7/F#
+      E7:  { base: [0, 2, 0, 1, 0, 0] },
+      F7:  { base: [1, 3, 1, 2, 1, 1] }, 
+      G7:  { base: [3, 2, 0, 0, 0, 1] },
+      A7:  { base: [0, 0, 2, 0, 2, 0] },
+      B7:  { base: [2, 2, 4, 2, 4, 2] }, // B7/F#
+
+      // Minor 7th Shapes
+      Cm7: { base: [3, 3, 5, 3, 4, 3] }, // Cm7/G
+      Dm7: { base: [1, 0, 0, 2, 1, 1] }, // Dm7/F
+      Em7: { base: [0, 2, 2, 0, 3, 0] },
+      Fm7: { base: [1, 3, 1, 1, 1, 1] },
+      Gm7: { base: [3, 5, 3, 3, 3, 3] },
+      Am7: { base: [0, 0, 2, 0, 1, 0] },
+      Bm7: { base: [2, 2, 4, 2, 3, 2] }, // Bm7/F#
     };
 
     const midiToFreq = (note) => 440 * Math.pow(2, (note - 69) / 12);
@@ -176,8 +189,10 @@
         const isSharp = selectedRoot.includes('#');
         const baseRoot = selectedRoot.replace('#', '');
 
+        // 和音の種類の判定 (ここでセブンスを処理)
         let lookupKey = baseRoot;
         if (isMinor) lookupKey += 'm';
+        if (isSeventh) lookupKey += '7';
 
         const chordData = CHORD_SHAPES[lookupKey] || CHORD_SHAPES['C']; 
         let fretOffset = chordData.base[stringIndex];
@@ -194,7 +209,7 @@
         const freq = midiToFreq(midiNote);
         
         playTone(freq, stringIndex);
-      }, [selectedRoot, isMinor, playTone]);
+      }, [selectedRoot, isMinor, isSeventh, playTone]);
 
       const handleMove = useCallback((clientX, clientY) => {
         if (!stringRefs.current || stringRefs.current.length === 0) return;
